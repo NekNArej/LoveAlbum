@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Наша история 💕</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #ffd6e8, #fff0f6);
+            color: #7a1f4b;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px 10px;
+        }
+
+        header h1 {
+            font-size: 2.4em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.85;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.25);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .item:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 18px 40px rgba(255, 105, 180, 0.45);
+        }
+
+        .item img,
+        .item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Иконка видео */
+        .item.video::after {
+            content: "▶";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 0 15px rgba(0,0,0,0.4);
+            pointer-events: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.7;
+        }
+
+        /* Лайтбокс */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img,
+        .lightbox video {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 16px;
+        }
+
+        /* Сердечки */
+        .heart {
+            position: fixed;
+            bottom: -20px;
+            color: rgba(255, 105, 180, 0.6);
+            animation: floatUp linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.6); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Мы 💖</h1>
+    <p>Наши моменты вместе</p>
+</header>
+
+<main class="gallery" id="gallery"></main>
+
+<footer>
+    Сделано с любовью 💕
+</footer>
+
+<!-- Лайтбокс -->
+<div class="lightbox" id="lightbox"></div>
+
+<script>
+    const gallery = document.getElementById('gallery');
+    const lightbox = document.getElementById('lightbox');
+
+    fetch('/api/images')
+        .then(r => r.json())
+        .then(files => {
+            files.forEach(file => {
+                const ext = file.split('.').pop().toLowerCase();
+                const isVideo = ['mp4', 'webm'].includes(ext);
+
+                const item = document.createElement('div');
+                item.className = 'item' + (isVideo ? ' video' : '');
+
+                if (isVideo) {
+                    const video = document.createElement('video');
+                    video.src = 'images/' + file;
+                    video.muted = true;
+                    video.playsInline = true;
+                    item.appendChild(video);
+                } else {
+                    const img = document.createElement('img');
+                    img.src = 'images/' + file;
+                    img.loading = 'lazy';
+                    item.appendChild(img);
+                }
+
+                item.onclick = () => openLightbox(file, isVideo);
+                gallery.appendChild(item);
+            });
+        });
+
+    function openLightbox(file, isVideo) {
+        lightbox.innerHTML = '';
+
+        if (isVideo) {
+            const video = document.createElement('video');
+            video.src = 'images/' + file;
+            video.controls = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            lightbox.appendChild(video);
+        } else {
+            const img = document.createElement('img');
+            img.src = 'images/' + file;
+            lightbox.appendChild(img);
+        }
+
+        lightbox.classList.add('active');
+    }
+
+    lightbox.onclick = () => {
+        lightbox.classList.remove('active');
+        lightbox.innerHTML = '';
+    };
+
+    // Сердечки
+    setInterval(() => {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = '❤';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (14 + Math.random() * 22) + 'px';
+        heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 12000);
+    }, 500);
+</script>
+
+</body>
+</html>
